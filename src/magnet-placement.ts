@@ -1,0 +1,2 @@
+import{MAGNET_DIMENSIONS,MAGNET_SIZE}from'./magnet-data';import type{GuestMagnet}from'./VisitorState';import type{LockerId}from'./data';import type{Placement}from'./layout';
+export function guestMagnetPlacement(m:GuestMagnet,id:LockerId):Placement{const[w,h]=MAGNET_DIMENSIONS[m.art];return{id:m.id,name:'guest magnet',kind:'image',anchor:`door:${id}`,position:[m.x,m.y,.020],rotation:m.rotation,scale:1,size:[MAGNET_SIZE,MAGNET_SIZE*h/w,.014]};}

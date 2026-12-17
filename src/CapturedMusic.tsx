@@ -1,0 +1,28 @@
+import{useEffect,useMemo,useRef,type RefObject}from'react';import{useFrame,useThree,type ThreeEvent}from'@react-three/fiber';import * as THREE from'three';
+import{MusicSculpture}from'./MusicSculptures';import{useMapPoint}from'./map-pointer';import type{SoundMapEngine}from'./SoundMapEngine';import type{CapturedFigure}from'./music-sculpture-data';import{visibleMeshRaycast}from'./map-raycast';
+import{MAP_SIZE,type MapPoint}from'./sound-map-data';
+export function collectionSlot(index:number,mobile:boolean,compact:boolean){
+ if(compact)return{x:(index%2?1:-1)*1.02,y:.90-Math.floor(index/2)*.35,z:1.90};
+ if(mobile)return{x:-1.50+(index%6)*.60,y:1.42+Math.floor(index/6)*.46,z:.86};
+ // Reserve the left side for WASD; collect into two columns on the right.
+ return{x:2.32+(index%2)*.56,y:.98-Math.floor(index/2)*.39,z:.86};
+}
+function Collected({figure,index,engine,root,compact,interactive,reduced}:{figure:CapturedFigure;index:number;engine:SoundMapEngine;root:RefObject<THREE.Group|null>;compact:boolean;interactive:boolean;reduced:boolean}){
+ const{gl,size,invalidate}=useThree(),mobile=size.width<700,slot=useMemo(()=>collectionSlot(index,mobile,compact),[index,mobile,compact]),planePoint=useMapPoint(root,slot.z),ref=useRef<THREE.Group>(null),drag=useRef<{pointer:number;start:MapPoint;offset:MapPoint}|null>(null),scratch=useMemo(()=>({target:new THREE.Vector3(),origin:new THREE.Vector3(figure.origin.x,figure.origin.y,figure.origin.z)}),[figure.origin]);
+ useEffect(()=>{if(!interactive)return;
+  const move=(e:PointerEvent)=>{const d=drag.current;if(!d||d.pointer!==e.pointerId)return;const p=planePoint(e.clientX,e.clientY);if(p)engine.moveFigure(figure.uid,{x:d.offset.x+(p.x-d.start.x)/(compact?.6:1),y:d.offset.y+(p.y-d.start.y)/(compact?.6:1)});};
+  const finish=(e:PointerEvent)=>{const d=drag.current;if(!d||d.pointer!==e.pointerId)return;const p=planePoint(e.clientX,e.clientY);if(p&&!compact&&Math.abs(p.x)<MAP_SIZE.width/2&&Math.abs(p.y)<MAP_SIZE.height/2)engine.returnFigure(figure.uid);
+   else if(p){const maxX=compact?1.45:mobile?1.85:2.90,maxY=compact?1.10:mobile?2.65:1.30,scale=compact?.6:1;let x=slot.x+figure.offset.x*scale,y=slot.y+figure.offset.y*scale;x=THREE.MathUtils.clamp(x,-maxX,maxX);y=THREE.MathUtils.clamp(y,-maxY,maxY);if(!compact&&Math.abs(x)<2.16&&Math.abs(y)<1.26){if(mobile)y=1.42;else x=(x<0?-1:1)*2.30;}if(!compact){if(mobile&&y<-1.20)y=1.42;else if(!mobile&&x<-2.16&&Math.abs(y)<.95)x=2.32;}engine.moveFigure(figure.uid,{x:(x-slot.x)/scale,y:(y-slot.y)/scale});}
+   drag.current=null;engine.endCaptureDrag();if(gl.domElement.hasPointerCapture(e.pointerId))gl.domElement.releasePointerCapture(e.pointerId);document.body.style.cursor='grab';};
+  const cancel=()=>{if(!drag.current)return;engine.moveFigure(figure.uid,drag.current.offset);drag.current=null;engine.endCaptureDrag();document.body.style.cursor='auto';};
+  window.addEventListener('pointermove',move);window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',cancel);window.addEventListener('blur',cancel);
+  return()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',finish);window.removeEventListener('pointercancel',cancel);window.removeEventListener('blur',cancel);cancel();};
+ },[engine,figure.uid,figure.offset,gl,interactive,planePoint,slot,mobile,compact]);
+ useFrame((_,dt)=>{if(!ref.current)return;const s=engine.state,scale=compact?.6:1,age=(performance.now()-figure.createdAt)/1000,arrival=Math.max(0,Math.min(1,age/.90)),ease=1-Math.pow(1-arrival,3),hover=!reduced&&!s.paused?Math.sin(s.time*.70+figure.uid)*.018:0;
+  scratch.target.set(slot.x+figure.offset.x*scale,slot.y+figure.offset.y*scale+hover,slot.z+(drag.current?.20:0));if(arrival<1)scratch.target.lerpVectors(scratch.origin,scratch.target,ease).add(new THREE.Vector3(0,0,Math.sin(arrival*Math.PI)*.30));
+  const rate=arrival<1||drag.current?1:1-Math.exp(-Math.min(dt,.1)*10);ref.current.position.lerp(scratch.target,rate);if(ref.current.position.distanceToSquared(scratch.target)>.000002||arrival<1)invalidate();ref.current.scale.setScalar((figure.size??1)*(compact?.75:mobile?1.45:1.08)*(.78+.22*ease));if(!drag.current)ref.current.rotation.set(.17+Math.sin(s.time*.4+figure.uid)*.045,-.17+Math.cos(s.time*.37+figure.uid)*.08,figure.uid%2?.12:-.14);ref.current.userData={uid:figure.uid,source:figure.source,kind:figure.kind,offset:{...figure.offset},arrived:arrival>=1};
+ });
+ const down=(e:ThreeEvent<PointerEvent>)=>{if(!interactive)return;e.stopPropagation();e.nativeEvent.stopImmediatePropagation();const p=planePoint(e.clientX,e.clientY);if(!p)return;drag.current={pointer:e.pointerId,start:p,offset:{...figure.offset}};engine.beginCaptureDrag();gl.domElement.setPointerCapture(e.pointerId);document.body.style.cursor='grabbing';};
+ return <group ref={ref} name={`captured-figure:${figure.uid}`} onPointerDown={down} onClick={e=>e.stopPropagation()} onPointerOver={interactive?e=>{e.stopPropagation();document.body.style.cursor='grab';}:undefined} onPointerOut={()=>{if(!drag.current)document.body.style.cursor='auto';}}><MusicSculpture kind={figure.kind}/><mesh raycast={visibleMeshRaycast}><sphereGeometry args={[.14,10,8]}/><meshBasicMaterial transparent opacity={0} colorWrite={false} depthWrite={false}/></mesh></group>;
+}
+export function CapturedMusic({engine,root,compact,interactive,reduced}:{engine:SoundMapEngine;root:RefObject<THREE.Group|null>;compact:boolean;interactive:boolean;reduced:boolean}){return <group name="captured-music-collection">{engine.state.captured.map((figure,index)=><Collected key={figure.uid} figure={figure} index={index} engine={engine} root={root} compact={compact} interactive={interactive} reduced={reduced}/>)}</group>;}

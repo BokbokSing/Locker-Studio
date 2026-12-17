@@ -1,0 +1,26 @@
+import {useState} from 'react';
+import {Pencil,Magnet,Hand,Eraser,Undo2,X,RotateCcw,Trash2} from 'lucide-react';
+import {useVisitor,MAGNET_ART,CRAYON_COLORS,type GuestMagnet} from './VisitorState';
+import {guestMagnetPlacement} from './VisitorSurface';
+import {useEditor} from './Editor';
+import {validPlacement} from './layout';
+import {lockers,label,type Lang,type LockerId} from './data';
+export const ART_LABELS:Record<string,string>={duck:'小鸭',butterfly:'蝴蝶',jellyfish:'水母',crown:'皇冠',ship:'小船',elephant:'小象'};
+export function VisitorToolbar({lang,onClose,onFocusDoor}:{lang:Lang;onClose:()=>void;onFocusDoor:(id:LockerId)=>void}){
+ const v=useVisitor(),editor=useEditor(),[expanded,setExpanded]=useState(window.innerWidth>=700);if(!v.active)return null;
+ const current=v.selection?v.art.doors[v.selection.door]?.magnets.find(m=>m.id===v.selection!.id):null;
+ const transform=(patch:Partial<GuestMagnet>)=>{if(!current||!v.selection)return;const next={...current,...patch},other=(v.art.doors[v.selection.door]?.magnets??[]).map(m=>guestMagnetPlacement(m,v.selection!.door));if(validPlacement(guestMagnetPlacement(next,v.selection.door),[...editor.layout.items,...other])){v.setMessage(label(lang,'这里会碰到原有装饰或五金，请换个位置。','That would cover a decoration or hardware. Try another spot.'));return;}v.changeSelected(patch);v.setMessage('');};
+ return <aside className="visitor-tools" aria-label={label(lang,'访客柜门装饰工具','Door decoration tools')}>
+  <header><span>MAKE A LITTLE MARK</span><button onClick={onClose}><X size={14}/>{label(lang,'完成','Done')}</button></header>
+  <div className="visitor-tool-tabs">{([['crayon',Pencil,'蜡笔','Crayon'],['magnet',Magnet,'磁贴','Magnets'],['move',Hand,'移动','Move'],['erase',Eraser,'橡皮','Eraser']] as const).map(([tool,Icon,zh,en])=><button key={tool} aria-pressed={v.tool===tool} onClick={()=>{v.setTool(tool);v.setMessage('');setExpanded(true);}}><Icon size={16}/><span>{label(lang,zh,en)}</span></button>)}</div>
+  <details open={expanded} onToggle={e=>setExpanded(e.currentTarget.open)}><summary>{label(lang,'颜色、图案与摆放','Colours, art & placement')}</summary>
+   <label className="visitor-door-choice">{label(lang,'正在装饰','Decorating')}<select aria-label={label(lang,'选择要装饰的柜门','Choose a door to decorate')} value={v.door} onChange={e=>{const id=e.target.value as LockerId;v.setDoor(id);v.setSelection(null);onFocusDoor(id);}}>{lockers.map(l=><option value={l.id} key={l.id}>{label(lang,l.title,l.titleEn)}</option>)}</select></label>
+   {v.tool==='crayon'&&<><div className="crayon-colours">{CRAYON_COLORS.map((color,i)=><button key={color} style={{background:color}} aria-label={`${label(lang,'蜡笔颜色','Crayon colour')} ${i+1}`} aria-pressed={v.color===color} onClick={()=>v.setColor(color)}/>)}</div><label className="visitor-width">{label(lang,'笔触','Stroke')}<input aria-label={label(lang,'蜡笔粗细','Crayon width')} type="range" min="0.008" max="0.05" step="0.004" value={v.width} onChange={e=>v.setWidth(Number(e.target.value))}/></label></>}
+   {v.tool==='magnet'&&<div className="visitor-magnet-tray">{MAGNET_ART.map(art=><button key={art} aria-label={label(lang,`选择${ART_LABELS[art]}磁贴`,`Choose ${art} magnet`)} aria-pressed={v.magnet===art} onClick={()=>{v.setMagnet(art);v.setTool('magnet');}}><img src={`/assets/pixel-${art}.png`} alt=""/><span>{label(lang,ART_LABELS[art],art)}</span></button>)}</div>}
+   {current&&<div className="magnet-properties"><span>{label(lang,'已选磁贴','Selected magnet')}</span><label>{label(lang,'旋转','Rotate')}<input aria-label={label(lang,'磁贴旋转','Magnet rotation')} type="range" min="-180" max="180" step="5" value={Math.round(current.rotation*180/Math.PI)} onChange={e=>transform({rotation:Number(e.target.value)*Math.PI/180})}/></label><label>{label(lang,'尺寸','Size')}<input aria-label={label(lang,'磁贴尺寸','Magnet size')} type="range" min=".65" max="1.6" step=".05" value={current.scale} onChange={e=>transform({scale:Number(e.target.value)})}/></label><div className="magnet-nudge">{[['←',-.03,0,'向左'],['↑',0,.03,'向上'],['↓',0,-.03,'向下'],['→',.03,0,'向右']].map(([glyph,x,y,name])=><button key={glyph} aria-label={label(lang,`${name}移动磁贴`,`Move magnet ${glyph==='←'?'left':glyph==='↑'?'up':glyph==='↓'?'down':'right'}`)} onClick={()=>transform({x:current.x+Number(x),y:current.y+Number(y)})}>{glyph}</button>)}<button onClick={v.removeSelected} aria-label={label(lang,'移除选中磁贴','Remove selected magnet')}><Trash2 size={14}/></button></div></div>}
+   <p className="visitor-instruction">{label(lang,v.tool==='crayon'?'在柜门空白处按住拖动。':v.tool==='magnet'?'先挑一枚，再点柜门空白处贴上。':v.tool==='erase'?'点击蜡笔线条或磁贴即可擦除。':'拖动已有磁贴，或选中后调整角度。',v.tool==='crayon'?'Draw on an empty part of a door.':v.tool==='magnet'?'Pick a bead design, then place it on a door.':v.tool==='erase'?'Tap a stroke or magnet to remove it.':'Drag a magnet or change its angle.')}</p>
+  </details>
+  <div className="visitor-history"><button onClick={v.undo}><Undo2 size={14}/>{label(lang,'撤销','Undo')}</button><button onClick={v.clearDoor}><RotateCcw size={14}/>{label(lang,'清空这一门','Clear this door')}</button></div>
+  <p className="visitor-storage" role="status">{v.message||label(lang,v.saved?'只留在你的浏览器里，下次来还在。':'浏览器暂时无法保存，当前装饰仍可继续。',v.saved?'Saved just for you, in this browser.':'Your browser could not save this arrangement.')}</p>
+ </aside>;
+}

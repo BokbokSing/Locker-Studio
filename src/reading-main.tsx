@@ -1,0 +1,12 @@
+import {createRoot,hydrateRoot} from 'react-dom/client';
+import {initialLanguage} from './language';
+import {installMediaSaveControls} from './media-save-policy';
+import ReadingApp from './ReadingApp';
+import './fonts.css';
+import './reading.css';
+import './media-save-controls.css';
+installMediaSaveControls();
+document.documentElement.lang=initialLanguage()==='zh'?'zh-CN':'en';
+const root=document.getElementById('root')!;
+if(initialLanguage()==='en'&&root.children.length)hydrateRoot(root,<ReadingApp/>);
+else createRoot(root).render(<ReadingApp/>);

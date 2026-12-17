@@ -1,0 +1,38 @@
+{
+  "name": "locker-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets": "node scripts/assets.mjs",
+    "predev": "npm run assets",
+    "dev": "vite --port 4317",
+    "prebuild": "npm run assets",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4317",
+    "prebuild:pages": "npm run assets",
+    "build:pages": "tsc --noEmit && vite build --base=/XuWeiqing.github.io/ --outDir=dist-pages && node scripts/prepare-github-pages.mjs dist-pages /XuWeiqing.github.io/",
+    "test": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.7",
+    "@react-three/fiber": "^9.4.0",
+    "lucide-react": "^0.468.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "^0.181.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.181.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "esbuild": "0.28.2",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.0"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

@@ -1,0 +1,12 @@
+@font-face{font-family:Archivo;src:url('/assets/fonts/archivo-latin-variable.woff2') format('woff2');font-style:normal;font-weight:400 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:VT323;src:url('/assets/fonts/vt323-latin-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Courier Prime';src:url('/assets/fonts/courier-prime-latin-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Courier Prime';src:url('/assets/fonts/courier-prime-latin-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Caveat;src:url('/assets/fonts/caveat-latin-600.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Fira Sans';src:url('/assets/fonts/fira-sans-latin-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Fira Sans';src:url('/assets/fonts/fira-sans-latin-500.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Fira Sans';src:url('/assets/fonts/fira-sans-latin-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Fira Code';src:url('/assets/fonts/fira-code-latin-variable.woff2') format('woff2');font-weight:400 600;font-display:swap}
+@font-face{font-family:Literata;src:url('/assets/fonts/literata-latin-variable.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:Literata;src:url('/assets/fonts/literata-latin-variable-italic.woff2') format('woff2');font-weight:400 700;font-style:italic;font-display:swap}
+:root{--osd:VT323,'Noto Sans CJK SC','Microsoft YaHei',monospace;--print:'Courier Prime','Noto Serif CJK SC',SimSun,serif;--reading-body:'Fira Sans','Noto Sans CJK SC','Microsoft YaHei',sans-serif;--reading-serif:Literata,'Noto Serif CJK SC',SimSun,serif;--mono:'Fira Code','Noto Sans CJK SC',monospace;--display:Archivo,'Noto Sans CJK SC','Microsoft YaHei',sans-serif;--pencil:Caveat,'Noto Serif CJK SC',KaiTi,cursive}

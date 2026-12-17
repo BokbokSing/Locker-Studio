@@ -1,0 +1,5 @@
+import{useCallback,useMemo,type RefObject}from'react';import{useThree}from'@react-three/fiber';import * as THREE from'three';import type{MapPoint}from'./sound-map-data';
+export function useMapPoint(root:RefObject<THREE.Group|null>,z=.08){
+ const{camera,gl}=useThree(),scratch=useMemo(()=>({ray:new THREE.Raycaster(),pointer:new THREE.Vector2(),plane:new THREE.Plane(),normal:new THREE.Vector3(),position:new THREE.Vector3(),hit:new THREE.Vector3(),quaternion:new THREE.Quaternion()}),[]);
+ return useCallback((clientX:number,clientY:number):MapPoint|null=>{if(!root.current)return null;const s=scratch,rect=gl.domElement.getBoundingClientRect();root.current.updateWorldMatrix(true,false);root.current.getWorldQuaternion(s.quaternion);s.normal.set(0,0,1).applyQuaternion(s.quaternion);s.position.set(0,0,z);root.current.localToWorld(s.position);s.plane.setFromNormalAndCoplanarPoint(s.normal,s.position);s.pointer.set((clientX-rect.left)/rect.width*2-1,1-(clientY-rect.top)/rect.height*2);s.ray.setFromCamera(s.pointer,camera);if(!s.ray.ray.intersectPlane(s.plane,s.hit))return null;root.current.worldToLocal(s.hit);return{x:s.hit.x,y:s.hit.y};},[root,camera,gl,scratch,z]);
+}

@@ -1,0 +1,5 @@
+/* Stop native image dragging / iOS image-save callouts. Pointer-based room
+   arrangement, map walking, page turning and zoom/pan remain independent. */
+img,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
+[data-media-save="restricted"] img{user-select:none}
+[data-media-save="allowed"] img{-webkit-user-drag:auto;-webkit-touch-callout:default;user-select:auto}

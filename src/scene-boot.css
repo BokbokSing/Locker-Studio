@@ -1,0 +1,22 @@
+.scene-boot{position:fixed;inset:0;z-index:250;background:#fff;color:#15191d;display:grid;place-items:center;padding:30px;gap:0;isolation:isolate;overflow:hidden;opacity:1;transition:opacity .8s cubic-bezier(.22,.61,.36,1);font-family:var(--print)}
+.scene-boot:before{content:'';position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.018'/%3E%3C/svg%3E");background-size:160px 160px;z-index:-1}
+.boot-print{position:relative;text-align:center;width:min(390px,100%);transform:translateY(-8px);animation:boot-arrive .6s ease-out both}
+.boot-print>strong{font:850 clamp(25px,4vw,39px)/1.2 var(--display);font-stretch:112%;letter-spacing:.035em;display:block}
+.boot-track{height:1px;max-width:270px;margin:37px auto 23px;background:#a89b8240;position:relative;overflow:hidden;transform:translateZ(0)}
+.boot-track>span{position:absolute;inset:0;background:#64745d;transform-origin:left;animation:boot-flow 1.9s cubic-bezier(.45,0,.3,1) infinite;will-change:transform}
+.boot-print>p{font:12px/1.8 var(--print);letter-spacing:.05em;color:#7b715e;margin:0;min-height:22px}.boot-count{display:block;font:10px var(--mono);color:#8e836e;position:absolute;left:0;right:0;margin-top:8px}
+.boot-reading{position:absolute;right:28px;bottom:25px;font:13px var(--osd);color:#7f715c;letter-spacing:.06em;padding:8px}.boot-reading:hover{color:var(--accent,#55527e)}
+.scene-boot.is-leaving{opacity:0;pointer-events:none}.is-leaving .boot-track>span{animation:none;transform:none}.is-leaving .boot-print{transition:transform .8s ease;transform:translateY(-12px)}
+.boot-recovery{display:flex;justify-content:center;gap:25px;margin-top:28px;font:12px var(--print)}.boot-recovery>*{border-bottom:1px solid #9b8d75;padding:8px 0}.boot-track.is-error>span{animation:none;background:#ab8b70;transform:scaleX(.25)}
+@keyframes boot-flow{0%{transform:translateX(-102%) scaleX(.55)}55%{transform:translateX(28%) scaleX(.72)}100%{transform:translateX(104%) scaleX(.25)}}
+@keyframes boot-arrive{from{opacity:0;transform:translateY(0)}to{opacity:1;transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.scene-boot,.boot-print{animation:none;transition:none}.boot-track>span{animation:none;transform:scaleX(.35);will-change:auto}}
+
+.boot-print{width:min(540px,100%)}.boot-print>strong{font:750 clamp(23px,4vw,38px)/1.25 var(--display);letter-spacing:-.035em;text-transform:none}.boot-blocks{display:flex;justify-content:center;gap:4px;margin:35px auto 0;width:min(292px,95%)}.boot-blocks i{height:15px;flex:1;background:#edf0f2;transition:background .25s ease}.boot-blocks i.filled{background:#111}.boot-reading{color:#171b20;font:12px system-ui,sans-serif;letter-spacing:0}
+
+.boot-print>.boot-estimate{margin-top:18px;color:#687078;font:12px/1.7 var(--print);letter-spacing:0}
+
+/* Keep the immediate reading path beside the progress it replaces. */
+.boot-print .boot-reading{position:static;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:64px;width:min(310px,100%);margin:25px auto 0;padding:13px 18px;border:1px solid #55527e;border-radius:8px;background:#55527e;color:#fff;font:600 14px/1.5 var(--print);letter-spacing:0;text-decoration:none;box-shadow:0 5px 16px #55527e24;touch-action:manipulation}.boot-print .boot-reading small{color:#f0edf9;font:400 11px/1.5 var(--print)}.boot-print .boot-reading:hover{color:#fff;background:#46436c}.boot-print .boot-reading:focus-visible{outline:3px solid #aaa2d5;outline-offset:4px}
+
+.cabinet-preparing-chip{position:fixed;z-index:40;left:50%;top:calc(94px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;gap:9px;padding:15px 20px;background:#fffffff2;border:1px solid #cfc8df;border-radius:10px;box-shadow:0 8px 25px #25243a14;color:#44415c;font:13px/1.6 var(--reading-body);max-width:calc(100vw - 28px);text-align:center}.cabinet-preparing-chip a{color:#55527e;text-decoration:underline;text-underline-offset:3px;min-height:36px;display:flex;align-items:center;justify-content:center}

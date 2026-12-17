@@ -1,0 +1,20 @@
+.architecture-index{position:absolute;inset:55px 55px 85px;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:16px}
+.architecture-index-sheet{width:min(1060px,100%);margin:auto;background:#f8f7f3;padding:30px 34px 34px;box-shadow:0 16px 36px #19232c26}
+.architecture-index h2{margin:0 0 24px;color:#252733;font:600 25px/1.3 var(--print)}
+.architecture-project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.architecture-project{display:flex;flex-direction:column;align-items:stretch;text-align:left;min-width:0;padding:12px;background:#fff;box-shadow:1px 4px 11px #23203016;transition:box-shadow .15s;cursor:zoom-in}
+.architecture-project:hover{box-shadow:2px 7px 17px #23203029}
+.architecture-project:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.architecture-project img{width:100%;height:155px;object-fit:contain;background:#fafafa;display:block}
+.architecture-project-title{margin-top:12px;font:500 14px/1.4 var(--print);color:#33333c}
+.architecture-project-meta{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font:11px/1.4 var(--print);color:#696571}
+.architecture-project-meta>span{color:var(--accent)}
+.architecture-loading{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;font:14px var(--print)}
+@media(max-width:700px){.architecture-index{inset:58px 12px 94px;padding:8px}.architecture-index-sheet{padding:22px 16px}.architecture-index h2{font-size:21px;margin-bottom:18px}.architecture-project-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.architecture-project{padding:8px}.architecture-project img{height:105px}.architecture-project-title{font-size:12px;margin-top:9px}.architecture-project-meta{font-size:9px;gap:4px}}
+@media(prefers-reduced-motion:reduce){.architecture-project{rotate:none!important;transition:none}}
+
+.sheet-loading{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:13px var(--print);color:var(--accent)}
+.architecture-ruler-inspector{position:absolute;inset:0}
+.architecture-ruler-tools{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);display:flex;gap:8px;white-space:nowrap}
+@media(max-width:700px){.architecture-ruler-tools{bottom:80px;gap:6px}.architecture-ruler-tools button{font-size:11px;padding-inline:12px}}
+@media(max-width:700px){.floating-media.architecture .pixel-portfolio-return{top:16px;left:16px}}

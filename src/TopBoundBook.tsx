@@ -1,0 +1,33 @@
+import{canDownloadDocument}from'./media-save-policy';
+import{useEffect,useRef,useState,type CSSProperties,type PointerEvent}from'react';
+import{ArrowDownToLine,ArrowLeft,ChevronLeft,ChevronRight,Grid2X2,ZoomIn,ZoomOut}from'lucide-react';
+import{label,type Lang}from'./data';import{playSound}from'./audio';import type{Book}from'./Panels';
+type Turn={direction:1|-1;progress:number;settling:boolean;complete:boolean};
+// One native-ratio leaf, hinged at its top. Cover is the supplied PDF page 1.
+export function TopBoundBook({book,lang,sound,onBack}:{book:Book;lang:Lang;sound:boolean;onBack:()=>void}){
+ const[page,setPage]=useState(0),[zoom,setZoom]=useState(false),[toc,setToc]=useState(false),[turn,setTurn]=useState<Turn|null>(null),[size,setSize]=useState({w:innerWidth,h:innerHeight});
+ const leaf=useRef<HTMLDivElement>(null),gesture=useRef<{y:number;height:number;direction:1|-1}|null>(null),latest=useRef(turn),busy=useRef(false),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;latest.current=turn;
+ const valid=(direction:number)=>page+direction>=0&&page+direction<book.pages.length;
+ const end=(next:number)=>{setPage(next);setTurn(null);gesture.current=null;busy.current=false;};
+ const angle=(t:Turn)=>t.direction===1?t.progress*180:(1-t.progress)*180;
+ useEffect(()=>{const resize=()=>{setSize({w:innerWidth,h:innerHeight});end(page);};addEventListener('resize',resize);return()=>removeEventListener('resize',resize);},[page]);
+ useEffect(()=>{for(let i=Math.max(0,page-1);i<Math.min(book.pages.length,page+3);i++){const image=new Image();image.src=book.pages[i];}},[page,book]);
+ const flip=(direction:1|-1)=>{if(busy.current||!valid(direction))return;if(reduced){end(page+direction);playSound('paper',sound);return;}busy.current=true;setTurn({direction,progress:0,settling:true,complete:true});};
+ useEffect(()=>{if(!turn?.settling||!leaf.current)return;const next=turn.complete?1:0,from=angle(turn),to=angle({...turn,progress:next});playSound('paper',sound);const animation=leaf.current.animate([{transform:`rotateX(${from}deg)`},{transform:`rotateX(${to}deg)`}],{duration:reduced?0:Math.max(180,620*Math.abs(next-turn.progress)),easing:'cubic-bezier(.22,.65,.25,1)',fill:'forwards'});animation.onfinish=()=>end(turn.complete?page+turn.direction:page);return()=>{animation.onfinish=null;animation.cancel();};},[turn?.settling]);
+ useEffect(()=>{const key=(e:KeyboardEvent)=>{if((e.target as HTMLElement).matches('input,textarea'))return;if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();flip(1);}if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();flip(-1);}};addEventListener('keydown',key);return()=>removeEventListener('keydown',key);},[page,turn]);
+ const down=(e:PointerEvent<HTMLDivElement>)=>{if(zoom||busy.current||e.button!==0)return;const b=e.currentTarget.getBoundingClientRect(),direction=e.clientY>b.top+b.height*.45?1:-1;if(!valid(direction))return;e.preventDefault();busy.current=true;gesture.current={y:e.clientY,height:b.height,direction};setTurn({direction,progress:0,settling:false,complete:false});e.currentTarget.setPointerCapture(e.pointerId);};
+ const move=(e:PointerEvent<HTMLDivElement>)=>{const g=gesture.current;if(!g||!latest.current)return;setTurn({...latest.current,progress:Math.max(0,Math.min(1,(g.y-e.clientY)*g.direction/g.height))});};
+ const finish=(cancel=false)=>{if(!gesture.current||!latest.current)return;gesture.current=null;setTurn({...latest.current,settling:true,complete:!cancel&&latest.current.progress>.22});};
+ const ratio=book.pageRatio??2.6664,w=Math.min(size.w-(size.w<700?86:180),(size.h-240)*ratio)*(zoom?1.7:1),h=w/ratio;
+ const target=turn?page+turn.direction:page,base=turn?.direction===1?target:page,front=turn?.direction===-1?target:page;
+ return <div className="reader floating-reader top-bound-reader" data-media-save={canDownloadDocument(book)?'allowed':'restricted'} data-page={page+1} data-binding="top">
+ <header className="reader-header"><button className="float-pill" onClick={onBack}><ArrowLeft size={15}/>{label(lang,'书架','Bookshelf')}</button><div className="reader-title">{label(lang,book.title,book.titleEn)}</div><div className="reader-tools"><button className="icon-button" onClick={()=>setToc(!toc)} aria-label={label(lang,'页面目录','Page index')}><Grid2X2 size={18}/></button><button className="icon-button" onClick={()=>setZoom(!zoom)} aria-label={label(lang,'放大或缩小','Zoom in or out')}>{zoom?<ZoomOut size={18}/>:<ZoomIn size={18}/>}</button>{canDownloadDocument(book)&&<a className="icon-button" href={book.pdf} download aria-label={label(lang,'下载 PDF','Download PDF')}><ArrowDownToLine size={18}/></a>}</div></header>
+ {toc&&<div className="page-index">{book.pages.map((url,i)=><button key={url} onClick={()=>{end(i);setToc(false);}} aria-label={`${label(lang,'第','Page ')}${i+1}${lang==='zh'?' 页':''}`}><img src={url} loading="lazy" alt=""/><span>{i+1}</span></button>)}</div>}
+ <div className={`reader-stage ${zoom?'is-zoomed':''}`}><div className={`top-book ${page===0?'is-closed':''} ${turn?'is-turning':''}`} style={{width:w,height:h,'--paper-depth':`${Math.max(3,10*(1-page/book.pages.length))}px`} as CSSProperties} aria-label={label(lang,'从下边缘向上拖动翻页','Drag the bottom edge upward to turn')} onPointerDown={down} onPointerMove={move} onPointerUp={e=>{finish();if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);}} onPointerCancel={()=>finish(true)} onLostPointerCapture={()=>finish(true)}>
+ <div className="hard-back-cover"/><div className="top-page-block"/><div className={`top-book-page ${base===0?'hard-front-cover':''}`}><img src={book.pages[base]} alt={`${label(lang,book.title,book.titleEn)} · ${base+1}`} draggable={false}/></div><div className="top-book-spine"/>
+ {turn&&<div ref={leaf} className={`top-turning-leaf ${front===0?'is-hard-cover':''}`} style={{transform:`rotateX(${angle(turn)}deg)`}}><div className="top-turn-front"><img src={book.pages[front]} alt="" draggable={false}/></div><div className="top-turn-back"/></div>}
+ </div></div>
+ <button className="book-flip book-flip-left" disabled={page===0||!!turn} onClick={()=>flip(-1)} aria-label={label(lang,'上一页','Previous page')}><ChevronLeft/></button><button className="book-flip book-flip-right" disabled={page+1===book.pages.length||!!turn} onClick={()=>flip(1)} aria-label={label(lang,'下一页','Next page')}><ChevronRight/></button>
+ <footer className="reader-footer"><label className="page-position"><input aria-label={label(lang,'跳转页码','Go to page')} type="number" min="1" max={book.pages.length} value={page+1} onChange={e=>{const n=Number(e.target.value);if(n>=1&&n<=book.pages.length)end(n-1);}}/><span>/ {book.pages.length}</span></label></footer>
+ </div>;
+}
